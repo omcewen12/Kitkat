@@ -1,7 +1,7 @@
 (() => {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=900,H=650;
-const state={x:450,y:320,dir:0,coins:250,outfit:0,petted:false,dressed:false,near:null,keys:{},last:0,drag:null,target:null};
+const state={x:300,y:240,dir:0,coins:250,outfit:0,petted:false,dressed:false,near:null,keys:{},last:0,drag:null,target:null};
 const outfits=[{name:'Blush Babe',top:'#e887b0',bottom:'#e887b0',style:'Sweet'},{name:'Denim Darling',top:'#79a9c8',bottom:'#456d91',style:'Casual chic'},{name:'Cherry Glam',top:'#9c315a',bottom:'#9c315a',style:'Glam'},{name:'Sunshine Girl',top:'#f1c56e',bottom:'#e8a85c',style:'Sunny'}];
 const $=id=>document.getElementById(id);
 function iso(x,y,z=0){return {x:450+(x-y)*.72,y:315+(x+y)*.36-z};}
@@ -31,7 +31,7 @@ function drawRoom(){
  // coffee table
  poly([[235,315],[330,315],[350,350],[255,350]],'#c58ba1');poly([[245,308],[330,308],[347,330],[260,330]],'#f9e7ee');
  // plant
- const pp=iso(555,280);ctx.fillStyle='#bd8b9f';ctx.fillRect(pp.x-9,pp.y-5,18,24);for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(pp.x+(i%2?12:-12),pp.y-20-i*5,8,15,-.5,'#5d9b70');ctx.fillStyle=i%2?'#79b77e':'#5d9b70';ctx.fill()}
+ const pp=iso(555,280);ctx.fillStyle='#bd8b9f';ctx.fillRect(pp.x-9,pp.y-5,18,24);for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(pp.x+(i%2?12:-12),pp.y-20-i*5,8,15,-.5,0,Math.PI*2);ctx.fillStyle=i%2?'#79b77e':'#5d9b70';ctx.fill()}
  // door
  poly([[565,0],[600,0],[600,110],[565,110]],'#c68ba3');label(580,5,'EXIT','#fff',10);
  // object markers
@@ -76,7 +76,7 @@ function proximity(){const d=(x,y)=>Math.hypot(state.x-x,state.y-y);let options=
 function render(){drawRoom();drawZuri();drawKitkat();const near=proximity();if(near){const p=near==='ZURI'?iso(365,350):near==='WARDROBE'?iso(512,125):near==='MIRROR'?iso(100,235):iso(390,250);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('Tap INTERACT',p.x,p.y-58)}}
 function move(dt){
  let dx=0,dy=0;
- if(state.target){dx=state.target.x-state.x;dy=state.target.y-state.y;const dist=Math.hypot(dx,dy);if(dist<8){state.target=null;dx=0;dy=0;if(state.pendingInteract){const item=state.pendingInteract;state.pendingInteract=null;if(item==='ZURI'){state.x=365;state.y=310;interact()}else if(item==='WARDROBE'){state.x=512;state.y=125;interact()}else if(item==='MIRROR'){state.x=100;state.y=235;interact()}else if(item==='SOFA'){state.x=390;state.y=250;interact()}}}else{dx/=dist;dy/=dist}}
+ if(state.target){dx=state.target.x-state.x;dy=state.target.y-state.y;const dist=Math.hypot(dx,dy);if(dist<8){state.target=null;dx=0;dy=0;if(state.pendingInteract){const item=state.pendingInteract;state.pendingInteract=null;if(item==='ZURI'){state.x=365;state.y=350;interact()}else if(item==='WARDROBE'){state.x=512;state.y=125;interact()}else if(item==='MIRROR'){state.x=100;state.y=235;interact()}else if(item==='SOFA'){state.x=390;state.y=250;interact()}}}else{dx/=dist;dy/=dist}}
  else if(state.drag){dx=state.drag.dx;dy=state.drag.dy}
  else {const k=state.keys;if(k.left||k.ArrowLeft)dx-=1;if(k.right||k.ArrowRight)dx+=1;if(k.up||k.ArrowUp)dy-=1;if(k.down||k.ArrowDown)dy+=1}
  const speed=state.drag?190:145; if(dx||dy){const n=Math.hypot(dx,dy)||1;state.x+=dx/n*speed*dt;state.y+=dy/n*speed*dt}

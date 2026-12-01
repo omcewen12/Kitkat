@@ -35,3 +35,9 @@ This is a functional visual/gameplay foundation. Character and cat artwork are s
 - Drag/swipe in the room to walk continuously.
 - Tap an object to approach it and interact when close.
 - Enlarged and repositioned KitKat so she is easier to see.
+
+
+## v4 hotfix
+- Fixed a canvas drawing error that prevented the characters from rendering.
+- Repositioned KitKat in the visible centre of the room on startup.
+- Corrected Zuri's approach position.
