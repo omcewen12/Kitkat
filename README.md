@@ -6,14 +6,14 @@ A mobile-first, browser-playable 2.5D fashion life-simulation prototype starring
 Open `index.html` in a modern browser, or publish the repository with GitHub Pages.
 
 ## Controls
-- Touch the directional pad to move KitKat.
+- Drag/swipe on the room scene to move KitKat.
 - Tap a nearby object in the scene, or use **INTERACT**.
 - On desktop, use the arrow keys.
 - Use the bottom tabs to open Wardrobe, Phone and Journal.
 
 ## Included in this build
 - Isometric-inspired apartment scene with depth and perspective
-- Player movement using touch controls and keyboard
+- Swipe-to-walk touch movement and keyboard controls
 - Click-to-move and proximity-based interactions
 - Wardrobe with four selectable outfits
 - Zuri pet interaction and coin reward
@@ -28,3 +28,10 @@ This is a functional visual/gameplay foundation. Character and cat artwork are s
 3. Expand the apartment and add boutique, salon and café locations.
 4. Add persistent save data, inventory, quests and branching conversations.
 5. Optimise the mobile experience and add installable PWA support.
+
+
+## Mobile control update (v3)
+- Removed the on-screen directional pad.
+- Drag/swipe in the room to walk continuously.
+- Tap an object to approach it and interact when close.
+- Enlarged and repositioned KitKat so she is easier to see.

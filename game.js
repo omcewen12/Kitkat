@@ -1,7 +1,7 @@
 (() => {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=900,H=650;
-const state={x:450,y:420,dir:0,coins:250,outfit:0,petted:false,dressed:false,near:null,keys:{},holding:{},last:0};
+const state={x:450,y:320,dir:0,coins:250,outfit:0,petted:false,dressed:false,near:null,keys:{},last:0,drag:null,target:null};
 const outfits=[{name:'Blush Babe',top:'#e887b0',bottom:'#e887b0',style:'Sweet'},{name:'Denim Darling',top:'#79a9c8',bottom:'#456d91',style:'Casual chic'},{name:'Cherry Glam',top:'#9c315a',bottom:'#9c315a',style:'Glam'},{name:'Sunshine Girl',top:'#f1c56e',bottom:'#e8a85c',style:'Sunny'}];
 const $=id=>document.getElementById(id);
 function iso(x,y,z=0){return {x:450+(x-y)*.72,y:315+(x+y)*.36-z};}
@@ -39,45 +39,86 @@ function drawRoom(){
 }
 function drawMarker(x,y,name){const p=iso(x,y);ctx.beginPath();ctx.arc(p.x,p.y-25,13,0,Math.PI*2);ctx.fillStyle='#fff7fbdd';ctx.fill();ctx.strokeStyle='#d17da2';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#b75f87';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(name==='WARDROBE'?'✧':name==='MIRROR'?'♡':name==='SOFA'?'☁':'✿',p.x,p.y-20)}
 function drawKitkat(){
- const p=iso(state.x,state.y);const bob=Math.sin(performance.now()/180)*2;
- // shadow
- ctx.beginPath();ctx.ellipse(p.x,p.y+3,29,10,0,0,Math.PI*2);ctx.fillStyle='#8c536344';ctx.fill();
- // legs
- ctx.strokeStyle='#9d604d';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x-9,p.y-43+bob);ctx.lineTo(p.x-11,p.y-9);ctx.moveTo(p.x+9,p.y-43+bob);ctx.lineTo(p.x+11,p.y-9);ctx.stroke();
- // shoes
- ctx.fillStyle='#fff7f8';ctx.beginPath();ctx.ellipse(p.x-13,p.y-7,9,5,-.2,0,Math.PI*2);ctx.ellipse(p.x+13,p.y-7,9,5,.2,0,Math.PI*2);ctx.fill();
- // body
- ctx.fillStyle=outfits[state.outfit].top;ctx.beginPath();ctx.moveTo(p.x-17,p.y-82+bob);ctx.lineTo(p.x+17,p.y-82+bob);ctx.lineTo(p.x+24,p.y-43+bob);ctx.quadraticCurveTo(p.x,p.y-35+bob,p.x-24,p.y-43+bob);ctx.closePath();ctx.fill();
- // arms
- ctx.strokeStyle='#a86d59';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(p.x-17,p.y-77+bob);ctx.lineTo(p.x-25,p.y-47+bob);ctx.moveTo(p.x+17,p.y-77+bob);ctx.lineTo(p.x+25,p.y-47+bob);ctx.stroke();
- // hair behind head
- ctx.fillStyle='#75412f';ctx.beginPath();ctx.ellipse(p.x,p.y-103+bob,28,35,0,0,Math.PI*2);ctx.fill();
- // face
- ctx.fillStyle='#bd8068';ctx.beginPath();ctx.ellipse(p.x,p.y-107+bob,20,25,0,0,Math.PI*2);ctx.fill();
- // fringe
- ctx.fillStyle='#75412f';ctx.beginPath();ctx.ellipse(p.x,p.y-124+bob,21,12,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#4a2c31';ctx.beginPath();ctx.ellipse(p.x-7,p.y-109+bob,2.3,3.8,0,0,Math.PI*2);ctx.ellipse(p.x+7,p.y-109+bob,2.3,3.8,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#a64f6c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-98+bob,5,.2,2.7);ctx.stroke();
- ctx.fillStyle='#f4b7c9';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('✦',p.x+22,p.y-135+bob);
+ const p=iso(state.x,state.y), bob=Math.sin(performance.now()/180)*2;
+ // Ground shadow and soft selection halo make the avatar easy to locate.
+ ctx.beginPath();ctx.ellipse(p.x,p.y+3,39,13,0,0,Math.PI*2);ctx.fillStyle='#70445b55';ctx.fill();
+ ctx.beginPath();ctx.ellipse(p.x,p.y-86,42,65,0,0,Math.PI*2);ctx.fillStyle='#fff6fb55';ctx.fill();
+ // Legs and shoes
+ ctx.strokeStyle='#9b624f';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(p.x-12,p.y-57+bob);ctx.lineTo(p.x-15,p.y-12);
+ ctx.moveTo(p.x+12,p.y-57+bob);ctx.lineTo(p.x+15,p.y-12);ctx.stroke();
+ ctx.fillStyle='#fff8fb';ctx.beginPath();ctx.ellipse(p.x-18,p.y-9,12,7,-.2,0,Math.PI*2);ctx.ellipse(p.x+18,p.y-9,12,7,.2,0,Math.PI*2);ctx.fill();
+ // Dress / top
+ ctx.fillStyle=outfits[state.outfit].top;ctx.beginPath();ctx.moveTo(p.x-20,p.y-116+bob);ctx.lineTo(p.x+20,p.y-116+bob);ctx.lineTo(p.x+31,p.y-57+bob);ctx.quadraticCurveTo(p.x,p.y-46+bob,p.x-31,p.y-57+bob);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#a86d59';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(p.x-20,p.y-108+bob);ctx.lineTo(p.x-32,p.y-65+bob);ctx.moveTo(p.x+20,p.y-108+bob);ctx.lineTo(p.x+32,p.y-65+bob);ctx.stroke();
+ // Long chestnut hair behind face
+ ctx.fillStyle='#70402f';ctx.beginPath();ctx.ellipse(p.x,p.y-151+bob,36,48,0,0,Math.PI*2);ctx.fill();
+ // Face
+ ctx.fillStyle='#bd8068';ctx.beginPath();ctx.ellipse(p.x,p.y-155+bob,26,32,0,0,Math.PI*2);ctx.fill();
+ // Fringe and side locks
+ ctx.fillStyle='#70402f';ctx.beginPath();ctx.ellipse(p.x,p.y-178+bob,28,16,0,Math.PI,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.ellipse(p.x-26,p.y-151+bob,10,34,-.12,0,Math.PI*2);ctx.ellipse(p.x+26,p.y-151+bob,10,34,.12,0,Math.PI*2);ctx.fill();
+ // Eyes, lips and signature sparkle
+ ctx.fillStyle='#3e2730';ctx.beginPath();ctx.ellipse(p.x-9,p.y-156+bob,3.2,5.2,0,0,Math.PI*2);ctx.ellipse(p.x+9,p.y-156+bob,3.2,5.2,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d87596';ctx.beginPath();ctx.ellipse(p.x,p.y-140+bob,6,2.8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText('✦',p.x+31,p.y-190+bob);
+ // Nameplate keeps the player character identifiable.
+ ctx.font='700 14px DM Sans';ctx.fillStyle='#71425a';ctx.fillText('KITKAT',p.x,p.y+22);
 }
 function drawZuri(){
- const p=iso(365,310);ctx.fillStyle='#927c72';ctx.beginPath();ctx.ellipse(p.x,p.y-15,27,14,-.08,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+23,p.y-25,12,0,Math.PI*2);ctx.fill();
+ const p=iso(365,350);ctx.fillStyle='#927c72';ctx.beginPath();ctx.ellipse(p.x,p.y-15,27,14,-.08,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x+23,p.y-25,12,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#b59b8a';ctx.beginPath();ctx.moveTo(p.x+14,p.y-34);ctx.lineTo(p.x+18,p.y-48);ctx.lineTo(p.x+25,p.y-35);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+25,p.y-35);ctx.lineTo(p.x+35,p.y-47);ctx.lineTo(p.x+36,p.y-29);ctx.fill();
  ctx.strokeStyle='#5f5049';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(p.x-16+i*8,p.y-27);ctx.lineTo(p.x-13+i*8,p.y-13);ctx.stroke()}
  ctx.strokeStyle='#927c72';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(p.x-25,p.y-17);ctx.quadraticCurveTo(p.x-50,p.y-42,p.x-40,p.y-48);ctx.stroke();
  ctx.fillStyle='#9dcb8b';ctx.beginPath();ctx.arc(p.x+27,p.y-27,2,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('Zuri',p.x,p.y+10);
 }
-function proximity(){const d=(x,y)=>Math.hypot(state.x-x,state.y-y);let options=[['WARDROBE',512,125],['MIRROR',100,235],['SOFA',390,250],['ZURI',365,310]];let best=null,bd=1e9;options.forEach(o=>{let v=d(o[1],o[2]);if(v<bd){bd=v;best=o}});state.near=bd<90?best[0]:null;return state.near}
-function render(){drawRoom();drawZuri();drawKitkat();const near=proximity();if(near){const p=near==='ZURI'?iso(365,310):near==='WARDROBE'?iso(512,125):near==='MIRROR'?iso(100,235):iso(390,250);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('Tap INTERACT',p.x,p.y-58)}}
-function move(dt){let dx=0,dy=0;const k=state.keys;if(k.left||k.ArrowLeft)dx-=1;if(k.right||k.ArrowRight)dx+=1;if(k.up||k.ArrowUp)dy-=1;if(k.down||k.ArrowDown)dy+=1;const speed=150*dt;if(dx||dy){state.x+=dx*speed;state.y+=dy*speed;state.x=Math.max(45,Math.min(575,state.x));state.y=Math.max(90,Math.min(440,state.y))}}
+function proximity(){const d=(x,y)=>Math.hypot(state.x-x,state.y-y);let options=[['WARDROBE',512,125],['MIRROR',100,235],['SOFA',390,250],['ZURI',365,350]];let best=null,bd=1e9;options.forEach(o=>{let v=d(o[1],o[2]);if(v<bd){bd=v;best=o}});state.near=bd<105?best[0]:null;return state.near}
+function render(){drawRoom();drawZuri();drawKitkat();const near=proximity();if(near){const p=near==='ZURI'?iso(365,350):near==='WARDROBE'?iso(512,125):near==='MIRROR'?iso(100,235):iso(390,250);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('Tap INTERACT',p.x,p.y-58)}}
+function move(dt){
+ let dx=0,dy=0;
+ if(state.target){dx=state.target.x-state.x;dy=state.target.y-state.y;const dist=Math.hypot(dx,dy);if(dist<8){state.target=null;dx=0;dy=0;if(state.pendingInteract){const item=state.pendingInteract;state.pendingInteract=null;if(item==='ZURI'){state.x=365;state.y=310;interact()}else if(item==='WARDROBE'){state.x=512;state.y=125;interact()}else if(item==='MIRROR'){state.x=100;state.y=235;interact()}else if(item==='SOFA'){state.x=390;state.y=250;interact()}}}else{dx/=dist;dy/=dist}}
+ else if(state.drag){dx=state.drag.dx;dy=state.drag.dy}
+ else {const k=state.keys;if(k.left||k.ArrowLeft)dx-=1;if(k.right||k.ArrowRight)dx+=1;if(k.up||k.ArrowUp)dy-=1;if(k.down||k.ArrowDown)dy+=1}
+ const speed=state.drag?190:145; if(dx||dy){const n=Math.hypot(dx,dy)||1;state.x+=dx/n*speed*dt;state.y+=dy/n*speed*dt}
+ state.x=Math.max(45,Math.min(575,state.x));state.y=Math.max(90,Math.min(440,state.y));
+}
 function loop(t){const dt=Math.min(.04,(t-state.last)/1000||0);state.last=t;move(dt);render();requestAnimationFrame(loop)}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300)}
 function updateStats(){$('coins').textContent=state.coins;$('styleStat').textContent=outfits[state.outfit].style;$('questStatus').textContent=(state.dressed?1:0)+(state.petted?1:0)+'/2';}
 function interact(){const n=proximity();if(n==='WARDROBE'){openPanel('wardrobe')}else if(n==='ZURI'){state.petted=true;state.coins+=10;updateStats();toast('Zuri purrs and gives you a little head bump! +10 coins ♡')}else if(n==='MIRROR'){toast('You look gorgeous, KitKat. Your confidence is glowing! ✨');$('moodStat').textContent='Confident'}else if(n==='SOFA'){toast('A little rest before the girls’ plans? ☁');$('moodStat').textContent='Relaxed'}else toast('Move closer to an object to interact with it.')}
 $('interact').addEventListener('click',interact);
-document.querySelectorAll('.pad').forEach(b=>{const d=b.dataset.dir;const on=e=>{e.preventDefault();state.keys[d]=true};const off=e=>{e.preventDefault();state.keys[d]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key]=true});window.addEventListener('keyup',e=>state.keys[e.key]=false);
-canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const targets=[['WARDROBE',512,125],['MIRROR',100,235],['SOFA',390,250],['ZURI',365,310]];let best=targets.map(o=>({o,p:iso(o[1],o[2])})).sort((a,b)=>Math.hypot(x-a.p.x,y-a.p.y)-Math.hypot(x-b.p.x,y-b.p.y))[0];if(Math.hypot(x-best.p.x,y-best.p.y)<90){state.x=best.o[1];state.y=best.o[2];setTimeout(interact,120)}else{state.x=Math.max(40,Math.min(580,450+(x-450)/.72));state.y=Math.max(90,Math.min(440,315+(y-315)/.36))}});
+// Drag/swipe anywhere in the room to walk. A short tap on an object selects it.
+canvas.addEventListener('pointerdown',e=>{
+ e.preventDefault();canvas.setPointerCapture(e.pointerId);
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ state.drag={startX:x,startY:y,lastX:x,lastY:y,dx:0,dy:0,moved:false};
+ state.target=null;
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!state.drag)return;e.preventDefault();
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ const dx=x-state.drag.lastX,dy=y-state.drag.lastY;
+ if(Math.hypot(x-state.drag.startX,y-state.drag.startY)>8)state.drag.moved=true;
+ if(state.drag.moved){
+   // Convert screen-space gesture into the room's isometric movement axes.
+   state.drag.dx=(dx-dy*.75);state.drag.dy=(dx+dy*.75);
+   const mag=Math.hypot(state.drag.dx,state.drag.dy)||1;state.drag.dx/=mag;state.drag.dy/=mag;
+ }
+ state.drag.lastX=x;state.drag.lastY=y;
+});
+function endGesture(e){
+ if(!state.drag)return;
+ const wasMoved=state.drag.moved, sx=state.drag.startX, sy=state.drag.startY;
+ state.drag=null;
+ if(!wasMoved){
+   const targets=[['WARDROBE',512,125],['MIRROR',100,235],['SOFA',390,250],['ZURI',365,350]];
+   const hit=targets.map(o=>({o,p:iso(o[1],o[2])})).sort((a,b)=>Math.hypot(sx-a.p.x,sy-a.p.y)-Math.hypot(sx-b.p.x,sy-b.p.y))[0];
+   if(hit&&Math.hypot(sx-hit.p.x,sy-hit.p.y)<85){state.target={x:hit.o[1],y:hit.o[2]};state.pendingInteract=hit.o[0]}
+   else {const wx=450+(sx-450)/.72,wy=315+(sy-315)/.36;state.target={x:Math.max(45,Math.min(575,wx)),y:Math.max(90,Math.min(440,wy))}}
+ }
+}
+canvas.addEventListener('pointerup',endGesture);canvas.addEventListener('pointercancel',endGesture);
 function openPanel(which){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===which));const panel=$('panel');
  if(which==='wardrobe'){panel.innerHTML=`<div class="panel-title"><div><span class="eyebrow">THE STYLE STUDIO</span><h2>What's the look?</h2></div><span class="chapter">WARDROBE</span></div><p>Pick an outfit for today's plans. Your look updates in the apartment.</p><div class="choice-grid">${outfits.map((o,i)=>`<button class="choice ${state.outfit===i?'selected':''}" data-outfit="${i}"><span class="swatch" style="background:${o.top}"></span>${o.name}</button>`).join('')}</div>`;panel.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{state.outfit=+b.dataset.outfit;state.dressed=true;updateStats();openPanel('wardrobe');toast(`${outfits[state.outfit].name} selected. Stunning! ✨`)})}
  else if(which==='phone'){panel.innerHTML=`<div class="panel-title"><div><span class="eyebrow">GIRLS' GROUP CHAT</span><h2>The girls 💬</h2></div><span class="chapter">3 MESSAGES</span></div><div class="quest"><span class="quest-icon">♡</span><div><b>Mia</b><small>Girls! Brunch at 1? I found the cutest place.</small></div></div><div class="quest"><span class="quest-icon">✧</span><div><b>Lexi</b><small>I'm thinking shopping first. Need a new outfit!</small></div></div><div class="quest"><span class="quest-icon">☀</span><div><b>KitKat</b><small>Count me in! Let me get ready 💕</small></div></div><button class="choice" id="reply" style="margin-top:12px;width:100%">Reply: “On my way!”</button>`;panel.querySelector('#reply').onclick=()=>toast('Message sent! The girls are excited to see you 💗')}
