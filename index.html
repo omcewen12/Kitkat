@@ -1,14 +1,56 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7dce7"><title>KitKat — Glam Life</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="app">
-<header class="header"><div><p class="kicker">A LITTLE WORLD OF YOUR OWN</p><h1>KitKat <em>Glam Life</em></h1></div><div class="day">DAY 01 <span>✦</span></div></header>
-<section class="room" aria-label="KitKat's bedroom">
-<div class="window"><div class="view"><span>☁</span><b>▥　▤　▥</b></div><div class="sill"></div></div><div class="wall-art">♡<small>GOOD<br>VIBES</small></div><div class="dresser"><i></i><i></i><i></i><span>✿</span></div><div class="plant">🌿</div><div class="room-title">⌂ &nbsp; KITKAT'S APARTMENT</div><div class="rug"></div>
-<div class="doll-stage"><div class="twinkle t1">✦</div><div class="twinkle t2">✧</div><div class="doll"><div class="hair-back"></div><div class="face"><div class="hair-front"></div><div class="eye e1"></div><div class="eye e2"></div><div class="nose"></div><div class="mouth"></div></div><div class="neck"></div><div class="torso"><div class="shirt" id="shirt"></div><div class="arm arm-left"></div><div class="arm arm-right"></div></div><div class="legs"><i></i><i></i></div><div class="feet"></div></div><div class="name-tag">KitKat <span>♥</span></div></div>
-<button class="zuri" id="zuri" aria-label="Give Zuri attention"><span class="cat-emoji">🐈</span><b>Zuri</b><small>tap to pet</small></button><div class="bubble" id="bubble">Morning, gorgeous! What shall we wear today? 💗</div><div class="floor"></div></section>
-<section class="meters"><div><span>✧</span><b>STYLE</b><small id="style">Fresh</small></div><div><span>♡</span><b>MOOD</b><small id="mood">Feeling cute</small></div><div><span>★</span><b>COINS</b><small>250</small></div></section>
-<section class="mission"><div class="mission-head"><div><p class="kicker">TODAY'S LITTLE ADVENTURE</p><h2 id="missionTitle">Get ready, KitKat</h2></div><span class="chapter">CHAPTER 01</span></div><p id="missionText">The girls are making plans. Choose your look before heading out!</p>
-<div class="buttons"><button class="primary" id="wardrobeBtn">👗 &nbsp; Open wardrobe</button><button id="messagesBtn">💬 &nbsp; Messages</button></div>
-<div class="wardrobe" id="wardrobe" hidden><p class="kicker">PICK YOUR OUTFIT</p><div class="looks"><button data-look="pink"><span class="swatch pink"></span>Pink co-ord</button><button data-look="blue"><span class="swatch blue"></span>Blue summer</button><button data-look="wine"><span class="swatch wine"></span>Evening glam</button><button data-look="denim"><span class="swatch denim"></span>Casual denim</button></div></div>
-<div class="message" id="message" hidden><div class="msg-avatar">M</div><div><b>Maya</b><p>Girls’ night later? 💕 We need a catch-up!</p></div><div class="msg-avatar lilac">S</div><div><b>Sienna</b><p>I'm thinking dinner and a little shopping 🛍️</p></div><div class="msg-avatar peach">K</div><div><b>You</b><p>Obviously! Let me get ready ✨</p></div></div></section>
-<footer>Made with love for KitKat & Zuri <span>✦</span></footer></main><script src="game.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#f7dce8">
+  <title>KitKat — Glam Life</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div><span class="eyebrow">YOUR LITTLE WORLD</span><h1>KitKat <i>Glam Life</i></h1></div>
+      <div class="day-pill">DAY <b id="day">01</b> ✦</div>
+    </header>
+
+    <section class="game-shell" aria-label="KitKat's apartment game">
+      <div class="scene-head">
+        <span>⌂ KITKAT'S APARTMENT</span>
+        <span class="weather">☀ 22°</span>
+      </div>
+      <canvas id="game" width="900" height="650" aria-label="Isometric apartment game scene"></canvas>
+      <div class="scene-hint" id="hint">Tap a glowing object or move KitKat around ✨</div>
+      <div class="touch-pad" aria-label="Movement controls">
+        <button class="pad up" data-dir="up" aria-label="Move up">▲</button>
+        <button class="pad left" data-dir="left" aria-label="Move left">◀</button>
+        <button class="pad down" data-dir="down" aria-label="Move down">▼</button>
+        <button class="pad right" data-dir="right" aria-label="Move right">▶</button>
+      </div>
+      <button class="interact-button" id="interact">INTERACT ✦</button>
+    </section>
+
+    <section class="stats">
+      <div><span>✧ STYLE</span><b id="styleStat">Fresh</b></div>
+      <div><span>♡ MOOD</span><b id="moodStat">Feeling cute</b></div>
+      <div><span>★ COINS</span><b id="coins">250</b></div>
+    </section>
+
+    <nav class="tabs" aria-label="Game menus">
+      <button class="tab active" data-panel="home">⌂<small>Home</small></button>
+      <button class="tab" data-panel="wardrobe">♧<small>Wardrobe</small></button>
+      <button class="tab" data-panel="phone">▣<small>Phone</small></button>
+      <button class="tab" data-panel="journal">✧<small>Journal</small></button>
+    </nav>
+
+    <section class="panel" id="panel">
+      <div class="panel-title"><div><span class="eyebrow">TODAY'S LITTLE ADVENTURE</span><h2>Get ready, KitKat!</h2></div><span class="chapter">CHAPTER 01</span></div>
+      <p>The girls are making plans. Choose your look, check on Zuri and get ready for a lovely day out.</p>
+      <div class="quest"><span class="quest-icon">♡</span><div><b>Morning routine</b><small>Get dressed and give Zuri some love.</small></div><span class="quest-status" id="questStatus">0/2</span></div>
+    </section>
+    <footer>Made with love for KitKat & Zuri · Progress saves on this device</footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="game.js"></script>
+</body>
+</html>
